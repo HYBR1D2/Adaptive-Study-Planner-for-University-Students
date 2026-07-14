@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Study Sessions | Study Planner</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #1f2123;
+            color: white;
+        }
+
+        header {
+            background: #253653;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header a {
+            color: white;
+            margin-left: 15px;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .generate-section,
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #253653;
+            padding: 14px;
+            border-radius: 6px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: #101010;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #34383d;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-bottom: 18px;
+            border: 1px solid #777;
+            border-radius: 5px;
+        }
+
+        button,
+        .edit-button {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #4267a5;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button:hover,
+        .edit-button:hover {
+            background: #5279b8;
+        }
+
+        .session {
+            padding: 18px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .session:last-child {
+            border-bottom: none;
+        }
+
+        .details {
+            margin-top: 5px;
+            color: #b6c5dc;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 5px 9px;
+            background: #253653;
+            border-radius: 5px;
+        }
+
+        .management-actions,
+        .session-actions {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .management-actions form,
+        .session-actions form {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin: 0;
+        }
+
+        .session-actions input {
+            width: 95px;
+            margin: 0;
+            padding: 9px;
+        }
+
+        .complete-button {
+            background: #287a46;
+        }
+
+        .partial-button {
+            background: #a56b18;
+        }
+
+        .skip-button,
+        .delete-button {
+            background: #9c3030;
+        }
+
+        .delete-button:hover,
+        .skip-button:hover {
+            background: #b23d3d;
+        }
+
+        .errorlist {
+            color: #ff8b8b;
+        }
+
+        @media (max-width: 800px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            header a {
+                display: inline-block;
+                margin: 5px 10px 5px 0;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>Adaptive Study Planner</h1>
+
+    <nav>
+        <a href="{% url 'planner:dashboard' %}">
+            Dashboard
+        </a>
+
+        <a href="{% url 'planner:modules' %}">
+            Modules
+        </a>
+
+        <a href="{% url 'planner:topics' %}">
+            Topics
+        </a>
+
+        <a href="{% url 'planner:assessments' %}">
+            Assessments
+        </a>
+
+        <a href="{% url 'planner:availability' %}">
+            Availability
+        </a>
+
+        <a href="{% url 'planner:sessions' %}">
+            Sessions
+        </a>
+    </nav>
+</header>
+
+<main>
+    <h2>Study Sessions</h2>
+
+    <div class="generate-section">
+        <form
+            method="post"
+            action="{% url 'planner:generate_schedule' %}"
+        >
+            {% csrf_token %}
+
+            <button type="submit">
+                Generate Automatic Schedule
+            </button>
+        </form>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p class="message">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="layout">
+        <section class="panel">
+            <h2>Add a study session</h2>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <button type="submit">
+                    Add study session
+                </button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Saved study sessions</h2>
+
+            {% for session in sessions %}
+                <div class="session">
+                    <strong>
+                        {{ session.topic.name }}
+                    </strong>
+
+                    <div class="details">
+                        Module: {{ session.topic.module.name }}
+                    </div>
+
+                    <div class="details">
+                        {{ session.scheduled_start|date:"d M Y, H:i" }}
+                        to
+                        {{ session.scheduled_end|date:"d M Y, H:i" }}
+                    </div>
+
+                    <div class="status">
+                        {{ session.get_status_display }}
+                    </div>
+
+                    {% if session.actual_minutes %}
+                        <div class="details">
+                            Actual study time:
+                            {{ session.actual_minutes }} minutes
+                        </div>
+                    {% endif %}
+
+                    {% if session.notes %}
+                        <div class="details">
+                            Notes: {{ session.notes }}
+                        </div>
+                    {% endif %}
+
+                    <div class="management-actions">
+                        <a
+                            class="edit-button"
+                            href="{% url 'planner:session_edit' session.id %}"
+                        >
+                            Edit
+                        </a>
+
+                        <form
+                            method="post"
+                            action="{% url 'planner:session_delete' session.id %}"
+                            onsubmit="return confirm('Delete this study session?');"
+                        >
+                            {% csrf_token %}
+
+                            <button
+                                class="delete-button"
+                                type="submit"
+                            >
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+
+                    {% if session.status == "scheduled" %}
+                        <div class="session-actions">
+                            <form
+                                method="post"
+                                action="{% url 'planner:update_session_status' session.id 'start' %}"
+                            >
+                                {% csrf_token %}
+
+                                <button type="submit">
+                                    Start
+                                </button>
+                            </form>
+
+                            <form
+                                method="post"
+                                action="{% url 'planner:update_session_status' session.id 'complete' %}"
+                            >
+                                {% csrf_token %}
+
+                                <input
+                                    type="number"
+                                    name="actual_minutes"
+                                    min="0"
+                                    value="60"
+                                    aria-label="Actual minutes"
+                                >
+
+                                <button
+                                    class="complete-button"
+                                    type="submit"
+                                >
+                                    Complete
+                                </button>
+                            </form>
+
+                            <form
+                                method="post"
+                                action="{% url 'planner:update_session_status' session.id 'partial' %}"
+                            >
+                                {% csrf_token %}
+
+                                <input
+                                    type="number"
+                                    name="actual_minutes"
+                                    min="0"
+                                    value="30"
+                                    aria-label="Actual minutes"
+                                >
+
+                                <button
+                                    class="partial-button"
+                                    type="submit"
+                                >
+                                    Partial
+                                </button>
+                            </form>
+
+                            <form
+                                method="post"
+                                action="{% url 'planner:update_session_status' session.id 'skip' %}"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    class="skip-button"
+                                    type="submit"
+                                >
+                                    Skip
+                                </button>
+                            </form>
+                        </div>
+
+                    {% elif session.status == "in_progress" %}
+                        <div class="session-actions">
+                            <form
+                                method="post"
+                                action="{% url 'planner:update_session_status' session.id 'complete' %}"
+                            >
+                                {% csrf_token %}
+
+                                <input
+                                    type="number"
+                                    name="actual_minutes"
+                                    min="0"
+                                    value="60"
+                                    aria-label="Actual minutes"
+                                >
+
+                                <button
+                                    class="complete-button"
+                                    type="submit"
+                                >
+                                    Complete
+                                </button>
+                            </form>
+
+                            <form
+                                method="post"
+                                action="{% url 'planner:update_session_status' session.id 'partial' %}"
+                            >
+                                {% csrf_token %}
+
+                                <input
+                                    type="number"
+                                    name="actual_minutes"
+                                    min="0"
+                                    value="30"
+                                    aria-label="Actual minutes"
+                                >
+
+                                <button
+                                    class="partial-button"
+                                    type="submit"
+                                >
+                                    Partial
+                                </button>
+                            </form>
+
+                            <form
+                                method="post"
+                                action="{% url 'planner:update_session_status' session.id 'skip' %}"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    class="skip-button"
+                                    type="submit"
+                                >
+                                    Skip
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>
+                    No study sessions have been added.
+                </p>
+            {% endfor %}
+        </section>
+    </div>
+</main>
+</body>
+</html>

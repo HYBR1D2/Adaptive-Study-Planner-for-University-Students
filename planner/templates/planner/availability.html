@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Availability | Study Planner</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #1f2123;
+            color: white;
+        }
+
+        header {
+            background: #253653;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header a {
+            color: white;
+            margin-left: 15px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: #101010;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #34383d;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-bottom: 18px;
+            border: 1px solid #777;
+            border-radius: 5px;
+        }
+
+        button,
+        .edit-button {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .add-button,
+        .edit-button {
+            background: #4267a5;
+        }
+
+        .delete-button {
+            background: #9c3030;
+        }
+
+        .availability-record {
+            padding: 16px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .availability-record:last-child {
+            border-bottom: none;
+        }
+
+        .time {
+            margin-top: 5px;
+            color: #b6c5dc;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #253653;
+            padding: 14px;
+            border-radius: 6px;
+        }
+
+        .errorlist {
+            color: #ff8b8b;
+        }
+
+        @media (max-width: 750px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            header a {
+                display: inline-block;
+                margin: 5px 10px 5px 0;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>Adaptive Study Planner</h1>
+
+    <nav>
+        <a href="{% url 'planner:dashboard' %}">
+            Dashboard
+        </a>
+
+        <a href="{% url 'planner:modules' %}">
+            Modules
+        </a>
+
+        <a href="{% url 'planner:topics' %}">
+            Topics
+        </a>
+
+        <a href="{% url 'planner:assessments' %}">
+            Assessments
+        </a>
+
+        <a href="{% url 'planner:availability' %}">
+            Availability
+        </a>
+
+        <a href="{% url 'planner:sessions' %}">
+            Sessions
+        </a>
+    </nav>
+</header>
+
+<main>
+    <h2>Study Availability</h2>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p class="message">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="layout">
+        <section class="panel">
+            <h2>Add available study time</h2>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <button
+                    class="add-button"
+                    type="submit"
+                >
+                    Add availability
+                </button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Saved availability</h2>
+
+            {% for record in availability_records %}
+                <div class="availability-record">
+                    <strong>
+                        {{ record.get_day_of_week_display }}
+                    </strong>
+
+                    <div class="time">
+                        {{ record.start_time|time:"H:i" }}
+                        to
+                        {{ record.end_time|time:"H:i" }}
+                    </div>
+
+                    <div class="actions">
+                        <a
+                            class="edit-button"
+                            href="{% url 'planner:availability_edit' record.id %}"
+                        >
+                            Edit
+                        </a>
+
+                        <form
+                            method="post"
+                            action="{% url 'planner:availability_delete' record.id %}"
+                            onsubmit="return confirm('Delete this availability period?');"
+                        >
+                            {% csrf_token %}
+
+                            <button
+                                class="delete-button"
+                                type="submit"
+                            >
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% empty %}
+                <p>
+                    You have not added any available study times.
+                </p>
+            {% endfor %}
+        </section>
+    </div>
+</main>
+</body>
+</html>

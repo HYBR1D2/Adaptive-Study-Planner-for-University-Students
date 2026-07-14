@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Edit Study Session | Study Planner</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #1f2123;
+            color: white;
+        }
+
+        header {
+            background: #253653;
+            padding: 20px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        main {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: #101010;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #34383d;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-bottom: 18px;
+            border-radius: 5px;
+            border: 1px solid #777;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button,
+        .cancel-button {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button {
+            background: #4267a5;
+        }
+
+        .cancel-button {
+            background: #555;
+        }
+
+        .errorlist {
+            color: #ff8b8b;
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>Adaptive Study Planner</h1>
+</header>
+
+<main>
+    <section class="panel">
+        <h2>
+            Edit {{ session.topic.name }} session
+        </h2>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <div class="actions">
+                <button type="submit">
+                    Save changes
+                </button>
+
+                <a
+                    class="cancel-button"
+                    href="{% url 'planner:sessions' %}"
+                >
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

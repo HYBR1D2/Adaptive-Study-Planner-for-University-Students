@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Assessments | Study Planner</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #1f2123;
+            color: white;
+        }
+
+        header {
+            background: #253653;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header a {
+            color: white;
+            margin-left: 15px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: #101010;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #34383d;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-bottom: 18px;
+            border: 1px solid #777;
+            border-radius: 5px;
+        }
+
+        button,
+        .edit-button {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .add-button,
+        .edit-button {
+            background: #4267a5;
+        }
+
+        .delete-button {
+            background: #9c3030;
+        }
+
+        .assessment {
+            padding: 16px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .assessment:last-child {
+            border-bottom: none;
+        }
+
+        .details {
+            margin-top: 5px;
+            color: #b6c5dc;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #253653;
+            padding: 14px;
+            border-radius: 6px;
+        }
+
+        .errorlist {
+            color: #ff8b8b;
+        }
+
+        @media (max-width: 750px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            header a {
+                display: inline-block;
+                margin: 5px 10px 5px 0;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>Adaptive Study Planner</h1>
+
+    <nav>
+        <a href="{% url 'planner:dashboard' %}">
+            Dashboard
+        </a>
+
+        <a href="{% url 'planner:modules' %}">
+            Modules
+        </a>
+
+        <a href="{% url 'planner:topics' %}">
+            Topics
+        </a>
+
+        <a href="{% url 'planner:assessments' %}">
+            Assessments
+        </a>
+
+        <a href="{% url 'planner:availability' %}">
+            Availability
+        </a>
+
+        <a href="{% url 'planner:sessions' %}">
+            Sessions
+        </a>
+    </nav>
+</header>
+
+<main>
+    <h2>My Assessments</h2>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p class="message">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="layout">
+        <section class="panel">
+            <h2>Add an assessment</h2>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <button
+                    class="add-button"
+                    type="submit"
+                >
+                    Add assessment
+                </button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Saved assessments</h2>
+
+            {% for assessment in assessments %}
+                <div class="assessment">
+                    <strong>
+                        {{ assessment.title }}
+                    </strong>
+
+                    <div class="details">
+                        Module: {{ assessment.module.name }}
+                    </div>
+
+                    <div class="details">
+                        Type:
+                        {{ assessment.get_assessment_type_display }}
+                    </div>
+
+                    <div class="details">
+                        Deadline:
+                        {{ assessment.deadline|date:"d M Y, H:i" }}
+                    </div>
+
+                    <div class="details">
+                        Weighting: {{ assessment.weighting }}%
+                    </div>
+
+                    <div class="actions">
+                        <a
+                            class="edit-button"
+                            href="{% url 'planner:assessment_edit' assessment.id %}"
+                        >
+                            Edit
+                        </a>
+
+                        <form
+                            method="post"
+                            action="{% url 'planner:assessment_delete' assessment.id %}"
+                            onsubmit="return confirm('Delete this assessment?');"
+                        >
+                            {% csrf_token %}
+
+                            <button
+                                class="delete-button"
+                                type="submit"
+                            >
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% empty %}
+                <p>
+                    You have not added any assessments yet.
+                </p>
+            {% endfor %}
+        </section>
+    </div>
+</main>
+</body>
+</html>
